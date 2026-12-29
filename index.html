@@ -43,22 +43,23 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .item{display:block;width:100%;text-align:left;margin:6px 0}
 .text{white-space:pre-wrap}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row select{width:auto;flex:1}
+.row select{width:170px;font-size:.9rem;padding:4px}.row h3{margin:0}
 [hidden]{display:none!important}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;max-width:90%}
 #print{display:none}
 footer{background:var(--green);color:var(--on);text-align:center;padding:16px;margin-top:24px}footer a{color:inherit;margin:0 8px;white-space:nowrap}
-#shareBox{position:fixed;inset:0;background:rgba(0,0,0,.7);overflow:auto;padding:12px}
-#shareBox .box{max-width:520px;margin:auto}#shareImg{width:100%;margin-top:8px;border:1px solid var(--line)}
-#a4{position:fixed;left:-9999px;top:0;width:794px;padding:48px;background:#fff;color:#000;--card:#fff;--ink:#000;--line:#555;line-height:1.5}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);overflow:auto;padding:12px}
+.modal .box{max-width:720px;margin:auto}#shareImg{width:100%;margin-top:8px;border:1px solid var(--line)}
+#a4{position:fixed;left:-9999px;top:0;width:794px;padding:0.8in 0.5in 0.5in 0.8in;background:#fff;color:#000;--card:#fff;--ink:#000;--line:#555;line-height:1.5}
 #a4 .letter{border:0;padding:0;margin:0}#a4 p{margin:8px 0}#a4 a{color:#000;text-decoration:none}
 #a4 .row img{width:auto;height:auto;max-width:220px;max-height:160px}
 .letter{background:var(--card);border:1px solid var(--line);padding:20px;margin:8px 0;font-family:'Noto Serif Bengali',serif;font-weight:400}
 #print .letter{border:0;padding:0}
 .row img{width:96px;height:96px;object-fit:cover;border:1px solid var(--line)}
 @media(max-width:640px){#burger{display:block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
-@media print{:root{--card:#fff;--ink:#000;--line:#555}body{background:#fff;color:#000}header,main,footer,#msg,#shareBox{display:none!important}#print{display:block}}
+@media print{:root{--card:#fff;--ink:#000;--line:#555}body{background:#fff;color:#000}header,main,footer,#msg,.modal{display:none!important}#print{display:block}}
 </style>
+<style id="pageCss"></style>
 </head>
 <body>
 <header>
@@ -119,9 +120,12 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
 
   <section id="dir" hidden>
     <h2>পরিচালক</h2>
-    <button data-toggle="dForm">পরিচালক ফরম</button>
+    <div class="row"><button data-sub="sub1">উপজেলা পরিচালক</button><button class="alt" data-sub="sub2">ইউনিয়ন পরিচালক</button></div>
+    <div id="sub1">
+    <h3>উপজেলা পরিচালক</h3>
+    <button data-toggle="dForm">উপজেলা পরিচালক ফরম</button>
     <form id="dForm" hidden>
-      <h3>পরিচালক নিবন্ধন ফরম</h3>
+      <h3>উপজেলা পরিচালক নিবন্ধন ফরম</h3>
       <input type="hidden" name="id">
       <fieldset>
         <label>তারিখ<input name="date" type="date" required></label>
@@ -132,8 +136,22 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
       </fieldset>
       <button>সংরক্ষণ করুন</button>
     </form>
-    <h3>পরিচালক তালিকা</h3>
-    <div class="scroll" id="dTable"></div>
+    <div id="dList"><h3>উপজেলা পরিচালক তালিকা</h3><div class="scroll" id="dTable"></div></div>
+    </div>
+    <div id="sub2" hidden>
+    <h3>ইউনিয়ন পরিচালক</h3>
+    <button data-toggle="uForm">ইউনিয়ন পরিচালক ফরম</button>
+    <form id="uForm" hidden>
+      <h3>ইউনিয়ন পরিচালক ফরম</h3>
+      <fieldset><legend>এলাকা</legend>
+        <label>জেলা<select name="district" class="dist" required></select></label>
+        <label>উপজেলা<select name="upazila" class="upa" required></select></label>
+      </fieldset>
+      <div id="uFields"></div>
+      <button>সংরক্ষণ করুন</button>
+    </form>
+    <div id="uList"><h3>ইউনিয়ন পরিচালক তালিকা</h3><div class="scroll" id="uTable"></div></div>
+    </div>
   </section>
 
   <section id="off" hidden>
@@ -149,8 +167,7 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
       <div id="oFields"></div>
       <button>সাবমিট করুন</button>
     </form>
-    <h3>দায়িত্বশীল তালিকা</h3>
-    <div class="scroll" id="oTable"></div>
+    <div id="oList"><h3>দায়িত্বশীল তালিকা</h3><div class="scroll" id="oTable"></div></div>
   </section>
 
   <section id="man" hidden>
@@ -177,8 +194,8 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
   </section>
 
   <section id="all" hidden>
-    <h3>সকল অভিযোগ তালিকা</h3>
     <div class="row">
+      <h3>সকল অভিযোগ তালিকা</h3>
       <select id="filter" aria-label="উপজেলা ফিল্টার"></select>
       <button id="printBtn">প্রিন্ট</button>
     </div>
@@ -187,7 +204,8 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
 </main>
 <footer id="foot" hidden></footer>
 <div id="print"></div>
-<div id="shareBox" hidden><div class="box">
+<div id="viewBox" class="modal" hidden><div class="box" id="viewBody"></div></div>
+<div id="shareBox" class="modal" hidden><div class="box">
   <div class="row"><button id="doShare">শেয়ার করুন</button><a id="dl">ডাউনলোড</a><button class="alt" id="closeShare">বন্ধ করুন</button></div>
   <img id="shareImg" alt="অভিযোগ পত্র">
 </div></div>
@@ -202,9 +220,9 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const bn = n => Number(n || 0).toLocaleString("bn-BD");
 let token = sessionStorage.getItem("token") || "";
-let data = { complaints: [], directors: [], officers: [] };
+let data = { complaints: [], directors: [], officers: [], unionDirectors: [] };
 let mtoken = "", branch = null;
-let page = "home", upa = "", openId = "";
+let viewId = "", page = "home", upa = "", openId = "";
 
 function toast(t){ const m = $("#msg"); m.textContent = t; m.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => m.hidden = true, 4000); }
 
@@ -234,7 +252,13 @@ const phone = m => m ? `<a href="tel:${esc(m)}">${esc(m)}</a>` : "—";
 function contacts(c){
   const o = officerOf(c);
   const w = o && JSON.parse(o.wards || "[]").find(x => x.no === c.ward);
+  const same = r => r.upazila === c.upazila && (!r.district || r.district === c.district);
+  const up = [...data.directors].reverse().find(same);
+  const un = (data.unionDirectors || []).find(r => same(r) && r.union === c.union);
+  const line = (role, p) => `<tr><td>${role}</td><td>${esc(p?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(p?.mobile)}</td></tr>`;
   return `<h3>সংশ্লিষ্ট দায়িত্বশীল</h3>` + table(["এলাকা ও পদ","নাম","মোবাইল নং"], [
+    line(`${esc(c.upazila)}: উপজেলা পরিচালক`, up),
+    line(`${esc(c.union)}: ইউনিয়ন পরিচালক`, un),
     `<tr><td>${esc(c.union)}: আমীর/সভাপতি</td><td>${esc(o?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(o?.mobile)}</td></tr>`,
     `<tr><td>${esc(w?.ward || c.ward + " নং ওয়ার্ড")}: সভাপতি</td><td>${esc(w?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(w?.mobile)}</td></tr>`]);
 }
@@ -249,7 +273,9 @@ const letter = c => `<article class="letter">
 <p>নিবেদক<br>${esc(c.name)}<br>মোবাইল: ${phone(c.mobile)}</p>
 ${c.photos ? `<p>সংযুক্তি:</p><div class="row">${c.photos.split(",").map((p,i) => pics[p] ? `<img src="${pics[p]}" alt="ছবি ${i+1}">` : "ছবি লোড হচ্ছে…").join("")}</div>` : ""}
 </article>`;
-const printHtml = h => { $("#print").innerHTML = h; setTimeout(() => window.print(), 300); };
+const printHtml = (h, isLetter) => {
+  $("#pageCss").textContent = `@page{size:A4;margin:${isLetter ? "0.8in 0.5in 0.5in 0.8in" : "0.5in"}}@media print{body{margin:0}}`;
+  $("#print").innerHTML = h; setTimeout(() => window.print(), 300); };
 function officerDoc(o){
   return `<h2>দায়িত্বশীল তালিকা</h2><p>${esc(o.union)}, ${esc(o.upazila)}, ${esc(o.district)}</p><p>ইউনিয়ন আমীর/সভাপতি: ${esc(o.name)}, ${esc(o.mobile)}</p>` +
     table(["ওয়ার্ড","সভাপতি","মোবাইল নং"], JSON.parse(o.wards || "[]").map(w => `<tr><td>${esc(w.ward)}</td><td>${esc(w.name)}</td><td>${esc(w.mobile)}</td></tr>`));
@@ -265,6 +291,14 @@ function officerFields(){
       const w = saved.find(x => x.no === no);
       return `<fieldset class="wd" data-no="${no}"><legend>ওয়ার্ড ${no}</legend>${input("ওয়ার্ডের নাম","wname",w?.ward || no + " নং ওয়ার্ড",'maxlength="30"')}${input("সভাপতি","wpres",w?.name,'maxlength="60"')}${input("মোবাইল নং","wmob",w?.mobile,'inputmode="tel" maxlength="11"')}</fieldset>`;
     }).join("");
+}
+function unionFields(){
+  const f = $("#uForm"), district = f.querySelector(".dist").value, upazila = f.querySelector(".upa").value;
+  if (!upazila) return $("#uFields").innerHTML = "";
+  $("#uFields").innerHTML = [...GEO[district][upazila], "পৌরসভা"].map(u => {
+    const r = (data.unionDirectors || []).find(x => x.district === district && x.upazila === upazila && x.union === u);
+    return `<fieldset class="ur" data-union="${esc(u)}"><legend>${esc(u)}</legend><label>পরিচালকের নাম<input name="uname" maxlength="60" value="${esc(r?.name)}"></label><label>মোবাইল নং<input name="umob" inputmode="tel" maxlength="11" value="${esc(r?.mobile)}"></label></fieldset>`;
+  }).join("");
 }
 const mob = v => v.trim().replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c));
 
@@ -290,11 +324,14 @@ async function loadPics(id){
 
 function render(){
   const all = data.complaints;
-  const keys = [...new Set([...all, ...data.directors.filter(d => d.district)].map(key))];
-  $("#upaCards").innerHTML = keys.map(u => {
-    const n = all.filter(c => key(c) === u), p = n.filter(c => c.status === "পেংডিং").length;
-    return `<button class="card" data-upa="${esc(u)}">${esc(u)}<b>${bn(n.length)}</b>${p ? `<span class="badge">${bn(p)}</span>` : ""}</button>`;
-  }).join("") || "এখনো কোনো অভিযোগ নেই।";
+  const keys = [...new Set(all.map(key))];
+  const waiting = all.filter(c => c.status === "পেংডিং");
+  const cardKeys = [...new Set(waiting.map(key))];
+  if (!cardKeys.includes(upa)) upa = "";
+  $("#upaCards").innerHTML = cardKeys.map(u => {
+    const p = waiting.filter(c => key(c) === u).length;
+    return `<button class="card" data-upa="${esc(u)}">${esc(u)}<b>${bn(p)}</b><span class="badge">${bn(p)}</span></button>`;
+  }).join("") || "কোনো পেংডিং অভিযোগ নেই।";
   const list = all.filter(c => key(c) === upa && c.status === "পেংডিং");
   $("#pending").innerHTML = upa ? `<div class="box"><h3>${esc(upa)}: পেংডিং অভিযোগ</h3>${list.map(c =>
     `<button class="alt item" data-open="${esc(c.id)}">${esc(c.title)}</button>` + (openId === c.id ?
@@ -303,10 +340,15 @@ function render(){
   $("#filter").innerHTML = `<option value="">সকল উপজেলা</option>` + keys.map(u => `<option>${esc(u)}</option>`).join("");
   $("#filter").value = keys.includes(filterVal) ? filterVal : "";
   const f = $("#filter").value;
-  $("#table").innerHTML = table(["দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","উপজেলা","অবস্থা"],
-    all.filter(c => !f || key(c) === f).map(c => `<tr><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(key(c))}</td><td>${status(c.status)}</td></tr>`));
+  $("#table").innerHTML = table(["দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","উপজেলা","অবস্থা","প্রিভিউ"],
+    all.filter(c => !f || key(c) === f).map(c => `<tr><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(key(c))}</td><td>${status(c.status)}</td><td><button class="alt" data-view="${esc(c.id)}" title="প্রিভিউ" aria-label="প্রিভিউ">👁</button></td></tr>`));
+  const v = all.find(c => c.id === viewId);
+  $("#viewBox").hidden = !v;
+  $("#viewBody").innerHTML = v ? `<div class="row"><button data-letter="${esc(v.id)}">পত্র প্রিন্ট</button><button data-share="${esc(v.id)}">শেয়ার</button><button class="alt" data-close="1">বন্ধ করুন</button></div>${letter(v)}${contacts(v)}` : "";
   $("#oTable").innerHTML = table(["ইউনিয়ন","উপজেলা","আমীর/সভাপতি","মোবাইল","কার্যক্রম"],
     (data.officers || []).map(o => `<tr><td>${esc(o.union)}</td><td>${esc(key(o))}</td><td>${esc(o.name)}</td><td>${esc(o.mobile)}</td><td><button class="alt" data-oedit="${esc(o.id)}">এডিট</button> <button class="alt" data-oprint="${esc(o.id)}">প্রিন্ট</button> <button class="bad" data-odel="${esc(o.id)}">ডিলেট</button></td></tr>`));
+  $("#uTable").innerHTML = table(["ইউনিয়ন","উপজেলা","পরিচালক","মোবাইল","কার্যক্রম"],
+    (data.unionDirectors || []).map(r => `<tr><td>${esc(r.union)}</td><td>${esc(key(r))}</td><td>${esc(r.name)}</td><td>${esc(r.mobile)}</td><td><button class="alt" data-uedit="${esc(r.id)}">এডিট</button> <button class="bad" data-udel="${esc(r.id)}">ডিলেট</button></td></tr>`));
   $("#dTable").innerHTML = table(["তারিখ","নাম","মোবাইল","উপজেলা","কার্যক্রম"],
     data.directors.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.name)}</td><td>${esc(d.mobile)}</td><td>${esc(d.upazila)}${d.district ? ` (${esc(d.district)})` : ""}</td><td><button class="alt" data-edit="${esc(d.id)}">এডিট</button> <button class="bad" data-del="${esc(d.id)}">ডিলেট</button></td></tr>`));
 }
@@ -314,16 +356,26 @@ function render(){
 function show(p){
   if (p !== "man") lock();
   page = p;
-  ["home","list","dir","off","man"].forEach(id => $("#" + id).hidden = id !== p);
-  $("#all").hidden = p !== "list" && p !== "dir";
+  ["home","list","dir","off","man","login"].forEach(id => $("#" + id).hidden = id !== p);
+  ["cForm","dForm","mForm","oForm","uForm"].forEach(id => $("#" + id).hidden = true);
+  upa = ""; openId = ""; viewId = ""; $("#shareBox").hidden = true;
+  syncLists(); render();
   document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("#nav").classList.remove("open");
+}
+// ফরম খোলা থাকলে তালিকা লুকানো থাকে
+function syncLists(){
+  const dOpen = !$("#dForm").hidden;
+  $("#dList").hidden = dOpen;
+  $("#oList").hidden = !$("#oForm").hidden;
+  $("#uList").hidden = !$("#uForm").hidden;
+  $("#all").hidden = page !== "list";
 }
 function authUI(){
   document.querySelectorAll(".auth").forEach(b => b.hidden = !token);
   $("#logBtn").textContent = token ? "লগআউট" : "লগইন";
 }
-function logout(){ token = ""; sessionStorage.removeItem("token"); data = { complaints: [], directors: [], officers: [] }; render(); authUI(); show("home"); }
+function logout(){ token = ""; sessionStorage.removeItem("token"); data = { complaints: [], directors: [], officers: [], unionDirectors: [] }; render(); authUI(); show("home"); }
 
 function printList(){
   const f = $("#filter").value;
@@ -334,6 +386,7 @@ function printList(){
       return `<h3>${s} (${bn(g.length)})</h3>` + table(["ক্রম","দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","ঘটনাস্থল"],
         g.map((c,i) => `<tr><td>${bn(i+1)}</td><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(c.place)}, ${esc(c.union)}, ${esc(c.upazila)}</td></tr>`));
     }).join("");
+  $("#pageCss").textContent = "@page{size:A4;margin:0.5in}";
   window.print();
 }
 
@@ -377,18 +430,31 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (b.id === "burger") $("#nav").classList.toggle("open");
-  if (b.id === "logBtn") { if (token) logout(); else $("#login").hidden = !$("#login").hidden; $("#nav").classList.remove("open"); }
+  if (b.id === "logBtn") { if (token) logout(); else show(page === "login" ? "home" : "login"); $("#nav").classList.remove("open"); }
   if (b.id === "bell") { if (token) show("list"); else toast("পেংডিং অভিযোগ: " + $("#nCount").textContent); }
   if (b.id === "printBtn") printList();
   if (d.p) show(d.p);
   if (d.toggle) {
     const f = $("#" + d.toggle); f.hidden = !f.hidden;
-    if (!f.hidden) { f.reset(); if (f.elements.namedItem("id")) f.elements.namedItem("id").value = ""; fill(f, "dist"); if (d.toggle === "cForm") preview(); if (d.toggle === "mForm" && branch) ["name","address","m1","m2","m3"].forEach(k => f.elements.namedItem(k).value = branch[k]); if (d.toggle === "oForm") $("#oFields").innerHTML = ""; }
+    if (!f.hidden) { f.reset(); if (f.elements.namedItem("id")) f.elements.namedItem("id").value = ""; fill(f, "dist"); if (d.toggle === "cForm") preview(); if (d.toggle === "mForm" && branch) ["name","address","m1","m2","m3"].forEach(k => f.elements.namedItem(k).value = branch[k]); if (d.toggle === "oForm") $("#oFields").innerHTML = ""; if (d.toggle === "uForm") $("#uFields").innerHTML = ""; }
   }
   if (d.upa) { upa = upa === d.upa ? "" : d.upa; openId = ""; render(); }
   if (d.open) { openId = openId === d.open ? "" : d.open; render(); if (openId) loadPics(openId); }
+  if (d.sub) {
+    ["sub1","sub2"].forEach(id => $("#" + id).hidden = id !== d.sub);
+    $("#dForm").hidden = $("#uForm").hidden = true;
+    document.querySelectorAll("[data-sub]").forEach(x => x.classList.toggle("alt", x !== b));
+  }
+  if (d.uedit) {
+    const r = data.unionDirectors.find(x => x.id === d.uedit), f = $("#uForm");
+    f.hidden = false;
+    f.querySelector(".dist").value = r.district; fill(f, "upa"); f.querySelector(".upa").value = r.upazila;
+    unionFields(); f.scrollIntoView();
+  }
+  if (d.view) { viewId = d.view; render(); loadPics(viewId); }
+  if (d.close) { viewId = ""; render(); }
   if (d.share) makeImage(d.share);
-  if (d.letter) { const c = data.complaints.find(x => x.id === d.letter); printHtml(letter(c) + contacts(c)); }
+  if (d.letter) { const c = data.complaints.find(x => x.id === d.letter); printHtml(letter(c) + contacts(c), true); }
   if (d.oprint) printHtml(officerDoc(data.officers.find(o => o.id === d.oprint)));
   if (d.oedit) {
     const o = data.officers.find(x => x.id === d.oedit), f = $("#oForm"), q = c => f.querySelector("." + c);
@@ -403,10 +469,12 @@ document.addEventListener("click", async e => {
     const s = f.elements.namedItem("district"); s.value = x.district; fill(f, "upa"); f.elements.namedItem("upazila").value = x.upazila;
     f.scrollIntoView();
   }
-  if ((d.set && confirm(`অভিযোগটি "${d.set}" করবেন?`)) || (d.del && confirm("এই পরিচালককে ডিলেট করবেন?")) || (d.odel && confirm("এই ইউনিয়নের দায়িত্বশীল তথ্য ডিলেট করবেন?"))) {
+  syncLists();
+  if ((d.set && confirm(`অভিযোগটি "${d.set}" করবেন?`)) || (d.del && confirm("এই পরিচালককে ডিলেট করবেন?")) || (d.udel && confirm("এই ইউনিয়ন পরিচালককে ডিলেট করবেন?")) || (d.odel && confirm("এই ইউনিয়নের দায়িত্বশীল তথ্য ডিলেট করবেন?"))) {
     b.disabled = true;
     try {
       if (d.set) await api("setStatus", { id: d.id, status: d.set });
+      else if (d.udel) await api("deleteUnionDirector", { id: d.udel });
       else if (d.odel) await api("deleteOfficer", { id: d.odel });
       else await api("deleteDirector", { id: d.del });
       toast("সম্পন্ন হয়েছে"); await load();
@@ -421,7 +489,7 @@ document.addEventListener("submit", async e => {
   try {
     if (f.id === "login") {
       token = (await api("login", v)).token; sessionStorage.setItem("token", token);
-      authUI(); f.hidden = true; f.reset(); await load(); show("list");
+      authUI(); f.reset(); await load(); show("list");
     } else if (f.getAttribute("id") === "unlockForm") {
       mtoken = (await api("unlock", { pass: v.pass })).mtoken;
       f.reset(); f.hidden = true; $("#manArea").hidden = false;
@@ -431,6 +499,13 @@ document.addEventListener("submit", async e => {
       try { await api("saveBranch", { item: v, mtoken }); }
       catch (err) { if (err.message !== "LOCKED") throw err; lock(); throw Error("আবার আনলক করুন"); }
       f.hidden = true; toast("সংরক্ষণ হয়েছে"); await load();
+    } else if (f.getAttribute("id") === "uForm") {
+      const items = [...f.querySelectorAll(".ur")].map(x => ({ union: x.dataset.union, name: x.querySelector("[name=uname]").value.trim(), mobile: mob(x.querySelector("[name=umob]").value) }));
+      const bad = items.find(i => (i.name || i.mobile) && !(i.name && /^01\d{9}$/.test(i.mobile)));
+      if (bad) throw Error(bad.union + ": নাম ও ১১ সংখ্যার মোবাইল দুটোই দিন");
+      await api("saveUnionDirectors", { district: v.district, upazila: v.upazila, items });
+      f.reset(); f.hidden = true; $("#uFields").innerHTML = "";
+      toast("সংরক্ষণ হয়েছে"); await load();
     } else if (f.getAttribute("id") === "oForm") {
       const wards = [...f.querySelectorAll(".wd")].map(w => {
         const get = n => w.querySelector(`[name=${n}]`).value.trim();
@@ -451,6 +526,7 @@ document.addEventListener("submit", async e => {
       await load();
     }
   } catch (err) { toast(err.message || "সমস্যা হয়েছে, আবার চেষ্টা করুন"); }
+  syncLists();
   btn.disabled = false;
 });
 
@@ -495,6 +571,7 @@ const readPhotos = () => Promise.all([...$("#photos").files].slice(0, 3).map(asy
   return c.toDataURL("image/jpeg", 0.7).split(",")[1];
 }));
 
+$("#uForm").addEventListener("change", e => { if (e.target.tagName === "SELECT") unionFields(); });
 $("#oForm").addEventListener("change", e => { if (e.target.tagName === "SELECT") officerFields(); });
 
 let filterVal = "";
