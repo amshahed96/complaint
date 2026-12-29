@@ -47,7 +47,7 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 [hidden]{display:none!important}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;max-width:90%}
 #print{display:none}
-footer{background:var(--green);color:var(--on);text-align:center;padding:16px;margin-top:24px}footer a{color:inherit;margin:0 8px;white-space:nowrap}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--green);color:var(--on);text-align:center;padding:6px 10px;font-size:.85rem;line-height:1.4}footer a{color:inherit;margin:0 8px;white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);overflow:auto;padding:12px}
 .modal .box{max-width:720px;margin:auto}#shareImg{width:100%;margin-top:8px;border:1px solid var(--line)}
 #a4{position:fixed;left:-9999px;top:0;width:794px;padding:0.8in 0.5in 0.5in 0.8in;background:#fff;color:#000;--card:#fff;--ink:#000;--line:#555;line-height:1.5}
@@ -58,6 +58,28 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
 .row img{width:96px;height:96px;object-fit:cover;border:1px solid var(--line)}
 @media(max-width:640px){#burger{display:block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
 @media print{:root{--card:#fff;--ink:#000;--line:#555}body{background:#fff;color:#000}header,main,footer,#msg,.modal{display:none!important}#print{display:block}}
+body{padding-bottom:var(--fh,0px)}
+#msg{bottom:calc(var(--fh,0px) + 12px);z-index:30}.modal{z-index:20}
+button.ico{background:none;border:0;padding:4px 6px;font-size:1.1rem}
+.small{max-width:320px;margin:32px auto;padding:22px;border-radius:12px;border-top:5px solid var(--green);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.small label{margin-bottom:12px}.small button{width:100%}.lock{text-align:center;font-size:2rem}
+.mid{max-width:380px;margin:12px auto}.mid fieldset{grid-template-columns:1fr}
+.dd{position:relative}#subMenu{position:absolute;top:100%;left:0;z-index:15;background:var(--green);display:flex;flex-direction:column;white-space:nowrap;border:1px solid var(--on);border-radius:4px}
+@media(max-width:640px){#subMenu{position:static}.dd>button{width:100%}}
+th{text-align:center}
+.letter .j{text-align:justify}
+.contacts th,.contacts td{padding:1px 8px;line-height:1.35}
+@media screen{
+:root{color-scheme:light;--bg:#f4fafa;--card:#fff;--ink:#0f3d3e;--line:#a9d3d1;--green:#1f6f6d;--on:#fff}
+header,footer,#subMenu{background:#cde9e8;color:#0f3d3e}
+header button{color:#0f3d3e}
+#subMenu{border-color:#1f6f6d}
+.card{background:#e6f5f4;color:#0f3d3e}
+th{background:#cde9e8}
+}
+button.ico{color:var(--ink);padding:0 4px;font-size:1rem}
+th,td{padding:2px 8px;line-height:1.35}
+@media print{body{padding-bottom:0}}
 </style>
 <style id="pageCss"></style>
 </head>
@@ -69,19 +91,19 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
   <nav id="nav">
     <button data-p="home" class="on">হোম</button>
     <button data-p="list" class="auth" hidden>অভিযোগ</button>
-    <button data-p="dir" class="auth" hidden>পরিচালক</button>
+    <span class="dd auth" hidden><button id="dirBtn" aria-haspopup="true">পরিচালক ▾</button>
+      <span id="subMenu" hidden><button data-sub="sub1">উপজেলা পরিচালক</button><button data-sub="sub2">ইউনিয়ন পরিচালক</button></span></span>
     <button data-p="off" class="auth" hidden>দায়িত্বশীল</button>
     <button data-p="man" class="auth" hidden>ব্যবস্থাপনা</button>
     <button id="logBtn">লগইন</button>
   </nav>
 </header>
 <main>
-  <form id="login" hidden>
+  <form id="login" class="small" hidden>
+    <div class="lock">🔐</div>
     <h3>লগইন</h3>
-    <fieldset>
-      <label>ইউজার নাম<input name="user" required autocomplete="username"></label>
-      <label>পাসওয়ার্ড<input name="pass" type="password" required autocomplete="current-password"></label>
-    </fieldset>
+    <label>ইউজার আইডি<input name="user" required autocomplete="username"></label>
+    <label>পাসওয়ার্ড<input name="pass" type="password" required autocomplete="current-password"></label>
     <button>প্রবেশ করুন</button>
   </form>
 
@@ -119,11 +141,9 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
   </section>
 
   <section id="dir" hidden>
-    <h2>পরিচালক</h2>
-    <div class="row"><button data-sub="sub1">উপজেলা পরিচালক</button><button class="alt" data-sub="sub2">ইউনিয়ন পরিচালক</button></div>
-    <div id="sub1">
-    <h3>উপজেলা পরিচালক</h3>
-    <button data-toggle="dForm">উপজেলা পরিচালক ফরম</button>
+    
+        <div id="sub1">
+        <button data-toggle="dForm">উপজেলা পরিচালক ফরম</button>
     <form id="dForm" hidden>
       <h3>উপজেলা পরিচালক নিবন্ধন ফরম</h3>
       <input type="hidden" name="id">
@@ -139,8 +159,7 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
     <div id="dList"><h3>উপজেলা পরিচালক তালিকা</h3><div class="scroll" id="dTable"></div></div>
     </div>
     <div id="sub2" hidden>
-    <h3>ইউনিয়ন পরিচালক</h3>
-    <button data-toggle="uForm">ইউনিয়ন পরিচালক ফরম</button>
+        <button data-toggle="uForm">ইউনিয়ন পরিচালক ফরম</button>
     <form id="uForm" hidden>
       <h3>ইউনিয়ন পরিচালক ফরম</h3>
       <fieldset><legend>এলাকা</legend>
@@ -155,7 +174,7 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
   </section>
 
   <section id="off" hidden>
-    <h2>দায়িত্বশীল</h2>
+    
     <button data-toggle="oForm">দায়িত্বশীল ফরম</button>
     <form id="oForm" hidden>
       <h3>দায়িত্বশীল তথ্য ফরম</h3>
@@ -171,15 +190,16 @@ footer{background:var(--green);color:var(--on);text-align:center;padding:16px;ma
   </section>
 
   <section id="man" hidden>
-    <h2>ব্যবস্থাপনা 🔒</h2>
-    <form id="unlockForm">
+    
+    <form id="unlockForm" class="small">
+      <div class="lock">🔒</div>
       <h3>ব্যবস্থাপনা লক</h3>
-      <label>ব্যবস্থাপনা পাসওয়ার্ড<input name="pass" type="password" required autocomplete="off"></label><br>
+      <label>পাসওয়ার্ড<input name="pass" type="password" required autocomplete="off"></label>
       <button>আনলক করুন</button>
     </form>
     <div id="manArea" hidden>
       <button data-toggle="mForm">মূল শাখা ফরম</button>
-      <form id="mForm" hidden>
+      <form id="mForm" class="mid" hidden>
         <h3>মূল শাখার তথ্য ফরম</h3>
         <fieldset>
           <label>মূল শাখার নাম<input name="name" required maxlength="100"></label>
@@ -237,15 +257,21 @@ async function api(action, body = {}){
   return j;
 }
 
+function apply(res){
+  const t = res.stats;
+  branch = res.branch; footer();
+  $("#stats").innerHTML = [["মোট অভিযোগ",t.total],["নিষ্পত্তি",t.done],["পেংডিং",t.pending],["বাতিল",t.cancel]]
+    .map(([k,v]) => `<div class="card">${k}<b>${bn(v)}</b></div>`).join("");
+  $("#nCount").textContent = bn(t.pending);
+  if (token && res.data) { data = res.data; render(); }
+}
 async function load(){
   try {
-    const res = await api("stats"), s = res.stats;
-    branch = res.branch; footer();
-    $("#stats").innerHTML = [["মোট অভিযোগ",s.total],["নিষ্পত্তি",s.done],["পেংডিং",s.pending],["বাতিল",s.cancel]]
-      .map(([k,v]) => `<div class="card">${k}<b>${bn(v)}</b></div>`).join("");
-    $("#nCount").textContent = bn(s.pending);
-    if (token) { data = await api("list"); $("#listErr").textContent = ""; render(); }
-  } catch (e) { $("#listErr").textContent = "তালিকা আনা যায়নি: " + e.message; toast(e.message || "সংযোগ পাওয়া যায়নি"); }
+    const res = await api("load");
+    apply(res);
+    $("#listErr").textContent = "";
+    try { sessionStorage.setItem("cache", JSON.stringify(res)); } catch (e) {}
+  } catch (e) { $("#listErr").textContent = "তথ্য আনা যায়নি: " + e.message; toast(e.message || "সংযোগ পাওয়া যায়নি"); }
 }
 
 const officerOf = c => (data.officers || []).find(o => o.district === c.district && o.upazila === c.upazila && o.union === c.union);
@@ -257,19 +283,19 @@ function contacts(c){
   const up = [...data.directors].reverse().find(same);
   const un = (data.unionDirectors || []).find(r => same(r) && r.union === c.union);
   const line = (role, p) => `<tr><td>${role}</td><td>${esc(p?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(p?.mobile)}</td></tr>`;
-  return `<h3>সংশ্লিষ্ট দায়িত্বশীল</h3>` + table(["এলাকা ও পদ","নাম","মোবাইল নং"], [
+  return `<div class="contacts"><h3>সংশ্লিষ্ট দায়িত্বশীল</h3>` + table(["এলাকা ও পদ","নাম","মোবাইল নং"], [
     line(`${esc(c.upazila)}: উপজেলা পরিচালক`, up),
     line(`${esc(c.union)}: ইউনিয়ন পরিচালক`, un),
     `<tr><td>${esc(c.union)}: আমীর/সভাপতি</td><td>${esc(o?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(o?.mobile)}</td></tr>`,
-    `<tr><td>${esc(w?.ward || c.ward + " নং ওয়ার্ড")}: সভাপতি</td><td>${esc(w?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(w?.mobile)}</td></tr>`]);
+    `<tr><td>${esc(w?.ward || c.ward + " নং ওয়ার্ড")}: সভাপতি</td><td>${esc(w?.name || "এন্ট্রি করা হয়নি")}</td><td>${phone(w?.mobile)}</td></tr>`]) + "</div>";
 }
 const letter = c => `<article class="letter">
 <p>তারিখ: ${esc(c.created)}</p>
-<p>বরাবর<br>পরিচালক, অভিযোগ<br>${esc(c.upazila)}, ${esc(c.district)}।</p>
-<p><b>বিষয়: ${esc(c.title)}</b></p>
+<p>বরাবর<br>পরিচালক, নির্বাচন বিভাগ<br>${esc(c.upazila)}, ${esc(c.district)}।</p>
+<p class="j"><b>বিষয়: ${esc(c.title)}</b></p>
 <p>জনাব,<br>বিনীত নিবেদন এই যে, নিচে উল্লেখিত ঘটনাটি আপনার সদয় অবগতি ও ব্যবস্থা গ্রহণের জন্য পেশ করছি।</p>
 <p>ঘটনার স্থান: ${esc(c.place)}, ওয়ার্ড ${esc(c.ward)}, ${esc(c.union)}, ${esc(c.upazila)}, ${esc(c.district)}<br>ঘটনার তারিখ ও সময়: ${esc(c.date)}, ${esc(c.time)}</p>
-<p class="text">${esc(c.details)}</p>
+<p class="text j">${esc(c.details)}</p>
 <p>অতএব, বিষয়টি তদন্ত করে প্রয়োজনীয় ব্যবস্থা গ্রহণে আপনার মর্জি হয়।</p>
 <p>নিবেদক<br>${esc(c.name)}<br>মোবাইল: ${phone(c.mobile)}</p>
 ${c.photos ? `<p>সংযুক্তি:</p><div class="row">${c.photos.split(",").map((p,i) => pics[p] ? `<img src="${pics[p]}" alt="ছবি ${i+1}">` : "ছবি লোড হচ্ছে…").join("")}</div>` : ""}
@@ -304,6 +330,7 @@ function unionFields(){
 const mob = v => v.trim().replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c));
 
 function footer(){
+  requestAnimationFrame(() => document.body.style.setProperty("--fh", $("#foot").offsetHeight + "px"));
   const f = $("#foot"); f.hidden = !branch;
   if (branch) f.innerHTML = `<b>${esc(branch.name)}</b><br>${esc(branch.address)}<br>` + [branch.m1,branch.m2,branch.m3].filter(Boolean).map(m => `📞 <a href="tel:${esc(m)}">${esc(m)}</a>`).join("");
 }
@@ -332,7 +359,7 @@ function render(){
   $("#upaCards").innerHTML = cardKeys.map(u => {
     const p = waiting.filter(c => key(c) === u).length;
     return `<button class="card" data-upa="${esc(u)}">${esc(u)}<b>${bn(p)}</b><span class="badge">${bn(p)}</span></button>`;
-  }).join("") || "কোনো পেংডিং অভিযোগ নেই।";
+  }).join("") || `<p class="wide">কোনো পেংডিং অভিযোগ নেই।</p>`;
   const list = all.filter(c => key(c) === upa && c.status === "পেংডিং");
   $("#pending").innerHTML = upa ? `<div class="box"><h3>${esc(upa)}: পেংডিং অভিযোগ</h3>${list.map(c =>
     `<button class="alt item" data-open="${esc(c.id)}">${esc(c.title)}</button>` + (openId === c.id ?
@@ -342,19 +369,20 @@ function render(){
   $("#filter").value = keys.includes(filterVal) ? filterVal : "";
   const f = $("#filter").value;
   $("#table").innerHTML = table(["দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","উপজেলা","অবস্থা","প্রিভিউ"],
-    all.filter(c => !f || key(c) === f).map(c => `<tr><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(key(c))}</td><td>${status(c.status)}</td><td><button class="alt" data-view="${esc(c.id)}" title="প্রিভিউ" aria-label="প্রিভিউ">👁</button></td></tr>`));
+    all.filter(c => !f || key(c) === f).map(c => `<tr><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(key(c))}</td><td>${status(c.status)}</td><td><button class="ico" data-view="${esc(c.id)}" title="প্রিভিউ" aria-label="প্রিভিউ">👁️</button></td></tr>`));
   const v = all.find(c => c.id === viewId);
   $("#viewBox").hidden = !v;
   $("#viewBody").innerHTML = v ? `<div class="row"><button data-letter="${esc(v.id)}">পত্র প্রিন্ট</button><button data-share="${esc(v.id)}">শেয়ার</button><button class="alt" data-close="1">বন্ধ করুন</button></div>${letter(v)}${contacts(v)}` : "";
   $("#oTable").innerHTML = table(["ইউনিয়ন","উপজেলা","আমীর/সভাপতি","মোবাইল","কার্যক্রম"],
-    (data.officers || []).map(o => `<tr><td>${esc(o.union)}</td><td>${esc(key(o))}</td><td>${esc(o.name)}</td><td>${esc(o.mobile)}</td><td><button class="alt" data-oedit="${esc(o.id)}">এডিট</button> <button class="alt" data-oprint="${esc(o.id)}">প্রিন্ট</button> <button class="bad" data-odel="${esc(o.id)}">ডিলেট</button></td></tr>`));
+    (data.officers || []).map(o => `<tr><td>${esc(o.union)}</td><td>${esc(key(o))}</td><td>${esc(o.name)}</td><td>${esc(o.mobile)}</td><td><button class="ico" data-oedit="${esc(o.id)}" title="এডিট" aria-label="এডিট">✏️</button> <button class="ico" data-oprint="${esc(o.id)}" title="প্রিন্ট" aria-label="প্রিন্ট">🖨️</button> <button class="ico" data-odel="${esc(o.id)}" title="ডিলেট" aria-label="ডিলেট">🗑️</button></td></tr>`));
   $("#uTable").innerHTML = table(["ইউনিয়ন","উপজেলা","পরিচালক","মোবাইল","কার্যক্রম"],
-    (data.unionDirectors || []).map(r => `<tr><td>${esc(r.union)}</td><td>${esc(key(r))}</td><td>${esc(r.name)}</td><td>${esc(r.mobile)}</td><td><button class="alt" data-uedit="${esc(r.id)}">এডিট</button> <button class="bad" data-udel="${esc(r.id)}">ডিলেট</button></td></tr>`));
+    (data.unionDirectors || []).map(r => `<tr><td>${esc(r.union)}</td><td>${esc(key(r))}</td><td>${esc(r.name)}</td><td>${esc(r.mobile)}</td><td><button class="ico" data-uedit="${esc(r.id)}" title="এডিট" aria-label="এডিট">✏️</button> <button class="ico" data-udel="${esc(r.id)}" title="ডিলেট" aria-label="ডিলেট">🗑️</button></td></tr>`));
   $("#dTable").innerHTML = table(["তারিখ","নাম","মোবাইল","উপজেলা","কার্যক্রম"],
-    data.directors.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.name)}</td><td>${esc(d.mobile)}</td><td>${esc(d.upazila)}${d.district ? ` (${esc(d.district)})` : ""}</td><td><button class="alt" data-edit="${esc(d.id)}">এডিট</button> <button class="bad" data-del="${esc(d.id)}">ডিলেট</button></td></tr>`));
+    data.directors.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.name)}</td><td>${esc(d.mobile)}</td><td>${esc(d.upazila)}${d.district ? ` (${esc(d.district)})` : ""}</td><td><button class="ico" data-edit="${esc(d.id)}" title="এডিট" aria-label="এডিট">✏️</button> <button class="ico" data-del="${esc(d.id)}" title="ডিলেট" aria-label="ডিলেট">🗑️</button></td></tr>`));
 }
 
 function show(p){
+  $("#subMenu").hidden = true; $("#dirBtn").classList.toggle("on", p === "dir");
   if (p !== "man") lock();
   page = p;
   ["home","list","dir","off","man","login"].forEach(id => $("#" + id).hidden = id !== p);
@@ -376,7 +404,7 @@ function authUI(){
   document.querySelectorAll(".auth").forEach(b => b.hidden = !token);
   $("#logBtn").textContent = token ? "লগআউট" : "লগইন";
 }
-function logout(){ token = ""; sessionStorage.removeItem("token"); data = { complaints: [], directors: [], officers: [], unionDirectors: [] }; render(); authUI(); show("home"); }
+function logout(){ token = ""; sessionStorage.removeItem("token"); sessionStorage.removeItem("cache"); data = { complaints: [], directors: [], officers: [], unionDirectors: [] }; render(); authUI(); show("home"); }
 
 function printList(){
   const f = $("#filter").value;
@@ -441,11 +469,8 @@ document.addEventListener("click", async e => {
   }
   if (d.upa) { upa = upa === d.upa ? "" : d.upa; openId = ""; render(); }
   if (d.open) { openId = openId === d.open ? "" : d.open; render(); if (openId) loadPics(openId); }
-  if (d.sub) {
-    ["sub1","sub2"].forEach(id => $("#" + id).hidden = id !== d.sub);
-    $("#dForm").hidden = $("#uForm").hidden = true;
-    document.querySelectorAll("[data-sub]").forEach(x => x.classList.toggle("alt", x !== b));
-  }
+  if (b.id === "dirBtn") $("#subMenu").hidden = !$("#subMenu").hidden;
+  if (d.sub) { show("dir"); ["sub1","sub2"].forEach(id => $("#" + id).hidden = id !== d.sub); }
   if (d.uedit) {
     const r = data.unionDirectors.find(x => x.id === d.uedit), f = $("#uForm");
     f.hidden = false;
@@ -487,10 +512,11 @@ document.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f)), btn = f.querySelector("button");
   btn.disabled = true;
+  const label = btn.textContent; btn.textContent = "অপেক্ষা করুন…";
   try {
     if (f.id === "login") {
       token = (await api("login", v)).token; sessionStorage.setItem("token", token);
-      authUI(); f.reset(); await load(); show("list");
+      authUI(); f.reset(); show("list"); $("#listErr").textContent = "তথ্য লোড হচ্ছে…"; load();
     } else if (f.getAttribute("id") === "unlockForm") {
       mtoken = (await api("unlock", { pass: v.pass })).mtoken;
       f.reset(); f.hidden = true; $("#manArea").hidden = false;
@@ -528,7 +554,7 @@ document.addEventListener("submit", async e => {
     }
   } catch (err) { toast(err.message || "সমস্যা হয়েছে, আবার চেষ্টা করুন"); }
   syncLists();
-  btn.disabled = false;
+  btn.disabled = false; btn.textContent = label;
 });
 
 const opts = a => `<option value="">নির্বাচন করুন</option>` + a.map(x => `<option>${esc(x)}</option>`).join("");
@@ -579,7 +605,9 @@ let filterVal = "";
 $("#filter").onchange = e => { filterVal = e.target.value; render(); };
 setInterval(() => $("#now").value = new Date().toLocaleString("bn-BD"), 1000);
 setInterval(load, 60000);
-authUI(); load();
+authUI();
+try { const c = JSON.parse(sessionStorage.getItem("cache")); if (c) apply(c); } catch (e) {}
+load();
 </script>
 </body>
 </html>
