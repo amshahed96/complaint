@@ -77,6 +77,7 @@ header button{color:#0f3d3e}
 .card{background:#e6f5f4;color:#0f3d3e}
 th{background:#cde9e8}
 }
+.fr{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.fl{display:flex;flex-direction:column;text-align:left}.fc{text-align:right}footer a{margin:0}
 button.ico{color:var(--ink);padding:0 4px;font-size:1rem}
 th,td{padding:2px 8px;line-height:1.35}
 @media print{body{padding-bottom:0}}
@@ -223,7 +224,7 @@ th,td{padding:2px 8px;line-height:1.35}
     <div class="scroll" id="table"></div>
   </section>
 </main>
-<footer id="foot" hidden></footer>
+<footer id="foot"></footer>
 <div id="print"></div>
 <div id="viewBox" class="modal" hidden><div class="box" id="viewBody"></div></div>
 <div id="shareBox" class="modal" hidden><div class="box">
@@ -331,8 +332,10 @@ const mob = v => v.trim().replace(/[০-৯]/g, c => "০১২৩৪৫৬৭�
 
 function footer(){
   requestAnimationFrame(() => document.body.style.setProperty("--fh", $("#foot").offsetHeight + "px"));
-  const f = $("#foot"); f.hidden = !branch;
-  if (branch) f.innerHTML = `<b>${esc(branch.name)}</b><br>${esc(branch.address)}<br>` + [branch.m1,branch.m2,branch.m3].filter(Boolean).map(m => `📞 <a href="tel:${esc(m)}">${esc(m)}</a>`).join("");
+  const b = branch;
+  $("#foot").innerHTML = (b ? `<b>${esc(b.name)}</b><br>${esc(b.address)}` : "") +
+    `<div class="fr"><div class="fl">${b ? [b.m1,b.m2,b.m3].filter(Boolean).map(m => `<a href="tel:${esc(m)}">📞 ${esc(m)}</a>`).join("") : ""}</div>` +
+    `<div class="fc">Createdby: AM Shahed<br><a href="tel:01605721296">01605721296</a></div></div>`;
 }
 function lock(){ mtoken = ""; $("#manArea").hidden = true; $("#mForm").hidden = true; $("#unlockForm").hidden = false; $("#unlockForm").reset(); }
 
@@ -605,7 +608,7 @@ let filterVal = "";
 $("#filter").onchange = e => { filterVal = e.target.value; render(); };
 setInterval(() => $("#now").value = new Date().toLocaleString("bn-BD"), 1000);
 setInterval(load, 60000);
-authUI();
+authUI(); footer();
 try { const c = JSON.parse(sessionStorage.getItem("cache")); if (c) apply(c); } catch (e) {}
 load();
 </script>
