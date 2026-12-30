@@ -87,6 +87,9 @@ footer{padding:12px 12px 14px;border-top:3px solid #1f6f6d}header{border-bottom:
 #printMenu .box{max-width:340px;margin:18vh auto 0;border-radius:10px}#printMenu h3{margin-top:0;text-align:center}#printMenu label{margin-bottom:10px}
 .top{display:flex;align-items:center;gap:12px}.top .cards{flex:1}.top button{white-space:nowrap}
 @media(max-width:640px){.top{flex-direction:column-reverse;align-items:stretch;gap:0;margin-top:4px}}
+.lead{text-align:center;font-weight:700;font-size:1.15rem;margin:4px 0 8px}
+.pick{flex:1;text-align:center;border:1px dashed var(--green);border-radius:4px;padding:8px;cursor:pointer;position:relative}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.thumb{position:relative}.thumb button{position:absolute;top:2px;right:2px;padding:0 6px;background:#b3261e;border:0;color:#fff}
 button.ico{color:var(--ink);padding:0 4px;font-size:1rem}
 th,td{padding:2px 8px;line-height:1.35}
 @media print{body{padding-bottom:0}}
@@ -118,6 +121,7 @@ th,td{padding:2px 8px;line-height:1.35}
   </form>
 
   <section id="home">
+    <p class="lead">নির্বাচনী আচরণবিধি লঙ্ঘন ও ভোট কেন্দ্রের সহিংসতা আমাদেরকে ছবিসহ জানান।</p>
     <div class="top"><div class="cards" id="stats"></div><button data-toggle="cForm">অভিযোগ জানান</button></div>
     <form id="cForm" hidden>
       <h3>অভিযোগ ফরম</h3>
@@ -136,7 +140,9 @@ th,td{padding:2px 8px;line-height:1.35}
         <label>ঘটনার সময়<input name="time" type="time" required></label>
         <label class="wide">শিরোনাম<input name="title" required maxlength="150"></label>
         <label class="wide">বিবরণ<textarea name="details" rows="5" required maxlength="3000"></textarea></label>
-        <label class="wide">ছবি (সর্বোচ্চ ৩টি)<input type="file" id="photos" accept="image/*" multiple></label>
+        <div class="wide">ছবি (সর্বোচ্চ ৩টি)
+          <div class="row"><label class="pick">📷 ছবি তুলুন<input type="file" id="camera" accept="image/*" capture="environment"></label>
+          <label class="pick">🖼️ গ্যালারি থেকে<input type="file" id="photos" accept="image/*" multiple></label></div></div>
         <div class="wide row" id="preview"></div>
       </fieldset>
       <button>অভিযোগ জমা দিন</button>
@@ -517,7 +523,7 @@ document.addEventListener("click", async e => {
   if (d.p) show(d.p);
   if (d.toggle) {
     const f = $("#" + d.toggle); f.hidden = !f.hidden;
-    if (!f.hidden) { f.reset(); if (f.elements.namedItem("id")) f.elements.namedItem("id").value = ""; fill(f, "dist"); if (d.toggle === "cForm") preview(); if (d.toggle === "mForm" && branch) ["name","address","m1","m2","m3"].forEach(k => f.elements.namedItem(k).value = branch[k]); if (d.toggle === "oForm") $("#oFields").innerHTML = ""; if (d.toggle === "uForm") $("#uFields").innerHTML = ""; }
+    if (!f.hidden) { f.reset(); if (f.elements.namedItem("id")) f.elements.namedItem("id").value = ""; fill(f, "dist"); if (d.toggle === "cForm") clearPhotos(); if (d.toggle === "mForm" && branch) ["name","address","m1","m2","m3"].forEach(k => f.elements.namedItem(k).value = branch[k]); if (d.toggle === "oForm") $("#oFields").innerHTML = ""; if (d.toggle === "uForm") $("#uFields").innerHTML = ""; }
   }
   if (d.upa) { upa = upa === d.upa ? "" : d.upa; openId = ""; render(); }
   if (d.open) { openId = openId === d.open ? "" : d.open; render(); if (openId) loadPics(openId); }
@@ -531,6 +537,7 @@ document.addEventListener("click", async e => {
   }
   if (d.view) { viewId = d.view; render(); loadPics(viewId); }
   if (d.close) { viewId = ""; render(); }
+  if (d.rm) { URL.revokeObjectURL(picked.splice(+d.rm, 1)[0].url); preview(); }
   if (d.share) makeImage(d.share);
   if (d.letter) { const c = data.complaints.find(x => x.id === d.letter); printHtml(letter(c) + contacts(c), true); }
   if (d.oprint) printHtml(officerDoc(data.officers.find(o => o.id === d.oprint)));
@@ -563,7 +570,7 @@ document.addEventListener("click", async e => {
 
 document.addEventListener("submit", async e => {
   e.preventDefault();
-  const f = e.target, v = Object.fromEntries(new FormData(f)), btn = f.querySelector("button");
+  const f = e.target, v = Object.fromEntries(new FormData(f)), btn = e.submitter || f.querySelector("button:not([type=button])");
   btn.disabled = true;
   const label = btn.textContent; btn.textContent = "অপেক্ষা করুন…";
   try {
@@ -601,7 +608,7 @@ document.addEventListener("submit", async e => {
       if (!/^01\d{9}$/.test(v.mobile)) throw Error("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন");
       if (f.id === "cForm") v.photos = await readPhotos();
       await api(f.id === "cForm" ? "addComplaint" : "saveDirector", { item: v });
-      f.reset(); f.hidden = true; if (f.getAttribute("id") === "cForm") preview();
+      f.reset(); f.hidden = true; if (f.getAttribute("id") === "cForm") clearPhotos();
       toast(f.id === "cForm" ? "অভিযোগ জমা হয়েছে" : "সংরক্ষণ হয়েছে");
       await load();
     }
@@ -635,14 +642,20 @@ document.querySelectorAll("form").forEach(f => {
   });
 });
 
+let picked = [];
 function preview(){
-  const files = [...$("#photos").files];
-  if (files.length > 3) { $("#photos").value = ""; $("#preview").innerHTML = ""; return toast("সর্বোচ্চ ৩টি ছবি দিন"); }
-  $("#preview").innerHTML = files.map(x => `<img src="${URL.createObjectURL(x)}" alt="নির্বাচিত ছবি">`).join("");
+  $("#preview").innerHTML = picked.map((x,i) => `<span class="thumb"><img src="${x.url}" alt="নির্বাচিত ছবি"><button type="button" data-rm="${i}" aria-label="ছবি বাদ দিন">✕</button></span>`).join("");
 }
-$("#photos").onchange = preview;
+function clearPhotos(){ picked.forEach(x => URL.revokeObjectURL(x.url)); picked = []; preview(); }
+$("#photos").onchange = $("#camera").onchange = e => {
+  const files = [...e.target.files];
+  if (picked.length + files.length > 3) toast("সর্বোচ্চ ৩টি ছবি দিন");
+  files.slice(0, 3 - picked.length).forEach(file => picked.push({ file, url: URL.createObjectURL(file) }));
+  e.target.value = "";
+  preview();
+};
 // আপলোডের আগে ছবি ছোট করে
-const readPhotos = () => Promise.all([...$("#photos").files].slice(0, 3).map(async file => {
+const readPhotos = () => Promise.all(picked.map(async ({ file }) => {
   const img = await createImageBitmap(file).catch(() => { throw Error("এই ছবিটি পড়া যাচ্ছে না, JPG দিন"); });
   const k = Math.min(1, 1280 / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
