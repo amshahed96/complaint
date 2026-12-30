@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>অভিযোগ</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f2f5f3;--card:#fff;--ink:#17261f;--line:#b9c7bf;--green:#0b5d45;--on:#fff;--red:#b3261e;--amber:#9a6200}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a15;--card:#18251e;--ink:#e7efea;--line:#3b5146;--green:#4cb892;--on:#08130e;--red:#ff8a80;--amber:#f0b44c}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri',sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Bengali',sans-serif}
 header{background:var(--green);color:var(--on);display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
-h1{margin:0 auto 0 0;font:700 1.5rem 'Noto Serif Bengali',serif}
-h2,h3{font-family:'Noto Serif Bengali',serif;margin:18px 0 8px}
+h1{margin:0 auto 0 0;font:700 1.5rem 'Noto Sans Bengali',serif}
+h2,h3{font-family:'Noto Sans Bengali',serif;margin:18px 0 8px}
 nav{display:flex;gap:4px}
 header button{background:none;border:0;color:var(--on);padding:6px 10px}
 nav button.on{border-bottom:3px solid var(--on)}
@@ -53,7 +53,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--green)
 #a4{position:fixed;left:-9999px;top:0;width:794px;padding:0.8in 0.5in 0.5in 0.8in;background:#fff;color:#000;--card:#fff;--ink:#000;--line:#555;line-height:1.5}
 #a4 .letter{border:0;padding:0;margin:0}#a4 p{margin:8px 0}#a4 a{color:#000;text-decoration:none}
 #a4 .row img{width:auto;height:auto;max-width:220px;max-height:160px}
-.letter{background:var(--card);border:1px solid var(--line);padding:20px;margin:8px 0;font-family:'Noto Serif Bengali',serif;font-weight:400}
+.letter{background:var(--card);border:1px solid var(--line);padding:20px;margin:8px 0;font-family:'Noto Sans Bengali',serif;font-weight:400}
 #print .letter{border:0;padding:0}
 .row img{width:96px;height:96px;object-fit:cover;border:1px solid var(--line)}
 @media(max-width:640px){#burger{display:block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
@@ -78,6 +78,15 @@ header button{color:#0f3d3e}
 th{background:#cde9e8}
 }
 .fr{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.fl{display:flex;flex-direction:column;text-align:left}.fc{text-align:right}footer a{margin:0}
+footer{padding:12px 12px 14px;border-top:3px solid #1f6f6d}header{border-bottom:3px solid #1f6f6d}
+#filter,#printBtn{height:34px;padding-top:0;padding-bottom:0;line-height:1.2}#all .row{margin-bottom:4px}#listErr{margin:0}
+[data-toggle="cForm"]{display:block;margin-left:auto}
+.po{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:4px 0}
+#print .nowrap th,#print .nowrap td{white-space:nowrap}
+#print .pg{width:669px;overflow:hidden;break-after:page}#print .pg:last-child{break-after:auto}
+#printMenu .box{max-width:340px;margin:18vh auto 0;border-radius:10px}#printMenu h3{margin-top:0;text-align:center}#printMenu label{margin-bottom:10px}
+.top{display:flex;align-items:center;gap:12px}.top .cards{flex:1}.top button{white-space:nowrap}
+@media(max-width:640px){.top{flex-direction:column-reverse;align-items:stretch;gap:0;margin-top:4px}}
 button.ico{color:var(--ink);padding:0 4px;font-size:1rem}
 th,td{padding:2px 8px;line-height:1.35}
 @media print{body{padding-bottom:0}}
@@ -109,8 +118,7 @@ th,td{padding:2px 8px;line-height:1.35}
   </form>
 
   <section id="home">
-    <div class="cards" id="stats"></div>
-    <button data-toggle="cForm">অভিযোগ ফরম</button>
+    <div class="top"><div class="cards" id="stats"></div><button data-toggle="cForm">অভিযোগ জানান</button></div>
     <form id="cForm" hidden>
       <h3>অভিযোগ ফরম</h3>
       <fieldset><legend>অভিযোগকারীর তথ্য</legend>
@@ -226,6 +234,12 @@ th,td{padding:2px 8px;line-height:1.35}
 </main>
 <footer id="foot"></footer>
 <div id="print"></div>
+<div id="printMenu" class="modal" hidden><div class="box">
+  <h3>প্রিন্ট</h3>
+  <label>কী প্রিন্ট করবেন?<select id="pType"><option value="">নির্বাচন করুন</option><option value="list">অভিযোগ তালিকা</option><option value="letters">অভিযোগপত্র</option></select></label>
+  <label id="pStatusWrap" hidden>কোন অভিযোগ?<select id="pStatus"><option value="">নির্বাচন করুন</option><option value="নিষ্পত্তি">নিষ্পত্তিকৃত</option><option value="পেংডিং">পেংডিং</option><option value="বাতিল">বাতিল</option></select></label>
+  <div class="po"><button id="pGo">প্রিন্ট করুন</button><button class="alt" id="pClose">বন্ধ করুন</button></div>
+</div></div>
 <div id="viewBox" class="modal" hidden><div class="box" id="viewBody"></div></div>
 <div id="shareBox" class="modal" hidden><div class="box">
   <div class="row"><button id="doShare">শেয়ার করুন</button><a id="dl">ডাউনলোড</a><button class="alt" id="closeShare">বন্ধ করুন</button></div>
@@ -302,6 +316,7 @@ const letter = c => `<article class="letter">
 ${c.photos ? `<p>সংযুক্তি:</p><div class="row">${c.photos.split(",").map((p,i) => pics[p] ? `<img src="${pics[p]}" alt="ছবি ${i+1}">` : "ছবি লোড হচ্ছে…").join("")}</div>` : ""}
 </article>`;
 const printHtml = (h, isLetter) => {
+  $("#print").style.zoom = "";
   $("#pageCss").textContent = `@page{size:A4;margin:${isLetter ? "0.8in 0.5in 0.5in 0.8in" : "0.5in"}}@media print{body{margin:0}}`;
   $("#print").innerHTML = h; setTimeout(() => window.print(), 300); };
 function officerDoc(o){
@@ -334,7 +349,7 @@ function footer(){
   requestAnimationFrame(() => document.body.style.setProperty("--fh", $("#foot").offsetHeight + "px"));
   const b = branch;
   $("#foot").innerHTML = (b ? `<b>${esc(b.name)}</b><br>${esc(b.address)}` : "") +
-    `<div class="fr"><div class="fl">${b ? [b.m1,b.m2,b.m3].filter(Boolean).map(m => `<a href="tel:${esc(m)}">📞 ${esc(m)}</a>`).join("") : ""}</div>` +
+    `<div class="fr"><div class="fl">${b ? "<b>যোগাযোগ:</b>" + [b.m1,b.m2,b.m3].filter(Boolean).map(m => `<a href="tel:${esc(m)}">📞 ${esc(m)}</a>`).join("") : ""}</div>` +
     `<div class="fc">Createdby: AM Shahed<br><a href="tel:01605721296">01605721296</a></div></div>`;
 }
 function lock(){ mtoken = ""; $("#manArea").hidden = true; $("#mForm").hidden = true; $("#unlockForm").hidden = false; $("#unlockForm").reset(); }
@@ -371,8 +386,8 @@ function render(){
   $("#filter").innerHTML = `<option value="">সকল উপজেলা</option>` + keys.map(u => `<option>${esc(u)}</option>`).join("");
   $("#filter").value = keys.includes(filterVal) ? filterVal : "";
   const f = $("#filter").value;
-  $("#table").innerHTML = table(["দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","উপজেলা","অবস্থা","প্রিভিউ"],
-    all.filter(c => !f || key(c) === f).map(c => `<tr><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(key(c))}</td><td>${status(c.status)}</td><td><button class="ico" data-view="${esc(c.id)}" title="প্রিভিউ" aria-label="প্রিভিউ">👁️</button></td></tr>`));
+  $("#table").innerHTML = table(["দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","উপজেলা","অবস্থা","কার্যক্রম"],
+    all.filter(c => !f || key(c) === f).map(c => `<tr><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(key(c))}</td><td>${status(c.status)}</td><td><button class="ico" data-view="${esc(c.id)}" title="প্রিভিউ" aria-label="প্রিভিউ">👁️</button><button class="ico" data-cdel="${esc(c.id)}" title="ডিলেট" aria-label="ডিলেট">🗑️</button></td></tr>`));
   const v = all.find(c => c.id === viewId);
   $("#viewBox").hidden = !v;
   $("#viewBody").innerHTML = v ? `<div class="row"><button data-letter="${esc(v.id)}">পত্র প্রিন্ট</button><button data-share="${esc(v.id)}">শেয়ার</button><button class="alt" data-close="1">বন্ধ করুন</button></div>${letter(v)}${contacts(v)}` : "";
@@ -390,7 +405,7 @@ function show(p){
   page = p;
   ["home","list","dir","off","man","login"].forEach(id => $("#" + id).hidden = id !== p);
   ["cForm","dForm","mForm","oForm","uForm"].forEach(id => $("#" + id).hidden = true);
-  upa = ""; openId = ""; viewId = ""; $("#shareBox").hidden = true;
+  upa = ""; openId = ""; viewId = ""; $("#shareBox").hidden = true; $("#printMenu").hidden = true;
   syncLists(); render();
   document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("#nav").classList.remove("open");
@@ -418,7 +433,34 @@ function printList(){
       return `<h3>${s} (${bn(g.length)})</h3>` + table(["ক্রম","দাখিল","শিরোনাম","অভিযোগকারী","মোবাইল","ঘটনাস্থল"],
         g.map((c,i) => `<tr><td>${bn(i+1)}</td><td>${esc(c.created)}</td><td>${esc(c.title)}</td><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(c.place)}, ${esc(c.union)}, ${esc(c.upazila)}</td></tr>`));
     }).join("");
-  $("#pageCss").textContent = "@page{size:A4;margin:0.5in}";
+  const box = $("#print");
+  box.classList.add("nowrap");
+  box.style.cssText = "display:block;position:absolute;visibility:hidden;width:max-content";
+  const zoom = Math.min(1, 1020 / box.scrollWidth);
+  box.style.cssText = "";
+  box.style.zoom = zoom;
+  $("#pageCss").textContent = "@page{size:A4 landscape;margin:0.5in}@media print{body{margin:0}}";
+  window.print();
+}
+// প্রতি পাতায় একটি অভিযোগপত্র
+async function printLetters(st){
+  const f = $("#filter").value;
+  const list = data.complaints.filter(c => c.status === st && (!f || key(c) === f));
+  if (!list.length) return toast("এই ভাগে কোনো অভিযোগ নেই");
+  toast("অভিযোগপত্র প্রস্তুত হচ্ছে…");
+  for (const c of list) await loadPics(c.id);
+  if (list.some(c => (c.photos || "").split(",").filter(Boolean).some(x => !pics[x]))) return toast("সব ছবি লোড হয়নি, আবার চেষ্টা করুন");
+  const box = $("#print");
+  box.classList.remove("nowrap");
+  box.innerHTML = list.map(c => `<div class="pg">${letter(c)}${contacts(c)}</div>`).join("");
+  await Promise.all([...box.querySelectorAll("img")].map(i => i.decode().catch(() => {})));
+  box.style.cssText = "display:block;position:absolute;visibility:hidden";
+  box.querySelectorAll(".pg").forEach(pg => {
+    let size = 16;
+    do { pg.style.fontSize = size + "px"; } while (pg.scrollHeight > 980 && --size >= 8);
+  });
+  box.style.cssText = "";
+  $("#pageCss").textContent = "@page{size:A4;margin:0.8in 0.5in 0.5in 0.8in}@media print{body{margin:0}}";
   window.print();
 }
 
@@ -464,7 +506,14 @@ document.addEventListener("click", async e => {
   if (b.id === "burger") $("#nav").classList.toggle("open");
   if (b.id === "logBtn") { if (token) logout(); else show(page === "login" ? "home" : "login"); $("#nav").classList.remove("open"); }
   if (b.id === "bell") { if (token) show("list"); else toast("পেংডিং অভিযোগ: " + $("#nCount").textContent); }
-  if (b.id === "printBtn") printList();
+  if (b.id === "printBtn") { $("#pType").value = $("#pStatus").value = ""; $("#pStatusWrap").hidden = true; $("#printMenu").hidden = false; }
+  if (b.id === "pClose") $("#printMenu").hidden = true;
+  if (b.id === "pGo") {
+    const type = $("#pType").value, st = $("#pStatus").value;
+    if (!type || (type === "letters" && !st)) return toast("অপশন নির্বাচন করুন");
+    $("#printMenu").hidden = true;
+    if (type === "list") printList(); else printLetters(st);
+  }
   if (d.p) show(d.p);
   if (d.toggle) {
     const f = $("#" + d.toggle); f.hidden = !f.hidden;
@@ -499,10 +548,11 @@ document.addEventListener("click", async e => {
     f.scrollIntoView();
   }
   syncLists();
-  if ((d.set && confirm(`অভিযোগটি "${d.set}" করবেন?`)) || (d.del && confirm("এই পরিচালককে ডিলেট করবেন?")) || (d.udel && confirm("এই ইউনিয়ন পরিচালককে ডিলেট করবেন?")) || (d.odel && confirm("এই ইউনিয়নের দায়িত্বশীল তথ্য ডিলেট করবেন?"))) {
+  if ((d.cdel && confirm("অভিযোগটি স্থায়ীভাবে ডিলেট করবেন?")) || (d.set && confirm(`অভিযোগটি "${d.set}" করবেন?`)) || (d.del && confirm("এই পরিচালককে ডিলেট করবেন?")) || (d.udel && confirm("এই ইউনিয়ন পরিচালককে ডিলেট করবেন?")) || (d.odel && confirm("এই ইউনিয়নের দায়িত্বশীল তথ্য ডিলেট করবেন?"))) {
     b.disabled = true;
     try {
-      if (d.set) await api("setStatus", { id: d.id, status: d.set });
+      if (d.cdel) await api("deleteComplaint", { id: d.cdel });
+      else if (d.set) await api("setStatus", { id: d.id, status: d.set });
       else if (d.udel) await api("deleteUnionDirector", { id: d.udel });
       else if (d.odel) await api("deleteOfficer", { id: d.odel });
       else await api("deleteDirector", { id: d.del });
@@ -604,6 +654,7 @@ const readPhotos = () => Promise.all([...$("#photos").files].slice(0, 3).map(asy
 $("#uForm").addEventListener("change", e => { if (e.target.tagName === "SELECT") unionFields(); });
 $("#oForm").addEventListener("change", e => { if (e.target.tagName === "SELECT") officerFields(); });
 
+$("#pType").onchange = e => { $("#pStatusWrap").hidden = e.target.value !== "letters"; };
 let filterVal = "";
 $("#filter").onchange = e => { filterVal = e.target.value; render(); };
 setInterval(() => $("#now").value = new Date().toLocaleString("bn-BD"), 1000);
